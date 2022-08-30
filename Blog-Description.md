@@ -69,5 +69,86 @@
 ```
 
 ## 文章
-### 文章列表
+### 文章列表、文章分类、文章分页
+1. 封装文章卡片组件；
+2. 通过 mockjs 模拟文章数据；
+3. 分页组件处理对文章进行获取；
+
+### 文章详情
+1. 指定一篇文章进行返回，进行富文本解析；
+2. 对文章子标题进行列表展示。
+
+### 文章评论
+1. 封装评论组件；
+2. 发表评论；
+``` vue
+
+    async handleSubmit(formData, callback) {
+      const resp = await postComment({
+        blogId: this.$route.params.id,
+        ...formData,
+      });
+      this.data.rows.unshift(resp);
+      this.data.total++;
+      callback("评论成功"); // 通知子组件，这边处理完了，子组件接着处理
+    },
+
+```
+
+3. 模拟评论数据；
+4. 加载更多。
+``` vue
+  // 事件总线 监听滚动事件
+  created() {
+    this.$bus.$on("mainScroll", this.handleScroll);
+  },
+  destroyed() {
+    this.$bus.$off("mainScroll", this.handleScroll);
+  },
+  computed: {
+    hasMore() {
+      return this.data.rows.length < this.data.total;
+    },
+  },
+
+    handleScroll(dom) {
+      if (this.isLoading || !dom) {
+        // 目前正在加载更多
+        return;
+      }
+      const range = 100; // 顶一个可接受的范围，在这个范围内都算达到了底部
+      const dec = Math.abs(dom.scrollTop + dom.clientHeight - dom.scrollHeight);
+      if (dec <= range) {
+        this.fetchMore();
+      }
+    },
+    async fetchData() {
+      return await getComments(this.$route.params.id, this.page, this.limit);
+    },
+    // 加载下一页
+    async fetchMore() {
+      if (!this.hasMore) {
+        // 没有更多啦
+        return;
+      }
+      this.isLoading = true;
+      this.page++;
+      const resp = await this.fetchData();
+      this.data.total = resp.total;
+      this.data.rows = this.data.rows.concat(resp.rows);
+      this.isLoading = false;
+    },
+
+```
+
+## 留言板
+1. 复用评论组件，稍作修改；
+2. 实现逻辑和评论那一块差不多，就不做代码的粘贴了。
+
+## 项目和效果
+1. 封装项目卡片组件；
+2. 模拟项目信息数据；
+3. 项目链接跳转 [点这里](https://github.com/jiahao-Wu-code/Blog)。
+
+
 
